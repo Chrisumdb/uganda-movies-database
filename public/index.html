@@ -1,0 +1,909 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d16">
+<title>Uganda Movies Database</title>
+
+<style>
+:root {
+    --bg: #090d16;
+    --panel: #111827;
+    --panel2: #182235;
+    --text: #f4f6fb;
+    --muted: #9ca8ba;
+    --accent: #e8ad38;
+    --border: rgba(255,255,255,.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+header {
+    height: 75px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(9,13,22,.96);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:hover {
+    color: var(--accent);
+}
+
+.hero {
+    min-height: 430px;
+    padding: 75px 7%;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, #090d16 5%, rgba(9,13,22,.92) 38%, rgba(9,13,22,.2)),
+      linear-gradient(0deg, #090d16, transparent 45%),
+      url("https://image.tmdb.org/t/p/original/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg")
+      center 30%/cover;
+}
+
+.hero-content {
+    max-width: 580px;
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.08;
+    margin-bottom: 18px;
+}
+
+.hero p {
+    color: #c1c8d3;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 500px;
+}
+
+.hero-meta {
+    display: flex;
+    gap: 17px;
+    color: #d2d7df;
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+.primary-btn {
+    background: var(--accent);
+    color: #151515;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.primary-btn:hover {
+    background: #ffc65c;
+}
+
+main {
+    padding: 35px 6% 70px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+}
+
+.section-heading span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.search-area {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0 20px;
+}
+
+.search-box {
+    flex: 1;
+    position: relative;
+}
+
+.search-box input {
+    width: 100%;
+    background: var(--panel);
+    color: white;
+    border: 1px solid var(--border);
+    padding: 15px 18px 15px 44px;
+    border-radius: 7px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--accent);
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    color: var(--muted);
+}
+
+.filters {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-bottom: 17px;
+    scrollbar-width: thin;
+}
+
+.filter-btn {
+    white-space: nowrap;
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 25px;
+    font-size: 13px;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background: var(--accent);
+    color: #111;
+    border-color: var(--accent);
+}
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 24px 17px;
+}
+
+.movie-card {
+    min-width: 0;
+    cursor: pointer;
+    transition: transform .2s;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+}
+
+.poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 7px;
+    background: var(--panel2);
+    display: block;
+}
+
+.poster-wrap {
+    position: relative;
+    overflow: hidden;
+    border-radius: 7px;
+}
+
+.rating {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    background: rgba(0,0,0,.85);
+    padding: 6px 8px;
+    border-radius: 4px;
+    color: #ffd166;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.movie-card h3 {
+    font-size: 14px;
+    margin: 11px 0 6px;
+    line-height: 1.4;
+}
+
+.movie-card .details {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+}
+
+.movie-card .genre {
+    color: var(--accent);
+}
+
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 60px 10px;
+    grid-column: 1 / -1;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 30px 6%;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* Movie details popup */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 100;
+    padding: 20px;
+    overflow-y: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: var(--panel);
+    max-width: 750px;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+}
+
+.modal-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    min-height: 350px;
+    background: var(--panel2);
+}
+
+.modal-info {
+    padding: 35px 25px;
+}
+
+.modal-info h2 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.modal-info p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 17px;
+}
+
+.modal-meta {
+    color: var(--accent);
+    font-size: 13px;
+    line-height: 2;
+}
+
+.close-modal {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: none;
+    background: #111827;
+    color: white;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+}
+
+@media(max-width:650px) {
+    header {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    nav {
+        gap: 12px;
+    }
+
+    nav a {
+        font-size: 12px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    .hero {
+        min-height: 390px;
+        padding: 55px 6%;
+        background-position: center;
+    }
+
+    main {
+        padding: 28px 5% 55px;
+    }
+
+    .movie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
+    .modal-content {
+        grid-template-columns: 1fr;
+        max-width: 390px;
+    }
+
+    .modal-poster {
+        height: 300px;
+        min-height: 0;
+        object-position: center 25%;
+    }
+
+    .modal-info {
+        padding: 22px;
+    }
+}
+
+@media(max-width:390px) {
+    nav {
+        gap: 8px;
+    }
+    nav a {
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">UGANDA<span>MOVIES</span></div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#footer">About</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <div class="eyebrow">UGANDA MOVIES DATABASE</div>
+        <h1 id="featuredTitle">Discover Movies Worth Watching</h1>
+        <div class="hero-meta">
+            <span id="featuredYear">2024</span>
+            <span id="featuredGenre">Movies</span>
+            <span id="featuredRating">★ 8.5</span>
+        </div>
+        <p id="featuredDescription">
+            Explore movies, discover stories and find your next favourite film.
+        </p>
+        <button class="primary-btn" onclick="openMovie(featuredMovieId)">
+            Explore Movie
+        </button>
+    </div>
+</section>
+
+<main id="movies">
+
+    <div class="section-heading">
+        <h2>Explore Movies</h2>
+        <span id="movieCount"></span>
+    </div>
+
+    <div class="search-area">
+        <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search movies by title..."
+                autocomplete="off"
+            >
+        </div>
+    </div>
+
+    <div class="filters" id="filters">
+        <button class="filter-btn active" data-genre="All">All Movies</button>
+        <button class="filter-btn" data-genre="Action">Action</button>
+        <button class="filter-btn" data-genre="Drama">Drama</button>
+        <button class="filter-btn" data-genre="Science Fiction">Sci-Fi</button>
+        <button class="filter-btn" data-genre="Adventure">Adventure</button>
+        <button class="filter-btn" data-genre="Thriller">Thriller</button>
+        <button class="filter-btn" data-genre="Comedy">Comedy</button>
+    </div>
+
+    <div class="movie-grid" id="movieGrid"></div>
+
+</main>
+
+<footer id="footer">
+    <div class="logo">UGANDA<span>MOVIES</span></div>
+    <p>Discover movies. Explore stories. Find entertainment.</p>
+    <p>Movie poster images are served by The Movie Database (TMDB).</p>
+    <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <p>© <span id="currentYear"></span> Uganda Movies Database</p>
+</footer>
+
+<!-- Movie details popup -->
+
+<div class="modal" id="movieModal" onclick="closeModalOutside(event)">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">×</button>
+        <img class="modal-poster" id="modalPoster" src="" alt="Movie poster">
+
+        <div class="modal-info">
+            <h2 id="modalTitle"></h2>
+            <div class="modal-meta" id="modalMeta"></div>
+            <p id="modalDescription"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+
+/*
+|--------------------------------------------------------------------------
+| TMDB IMAGE CONFIGURATION
+|--------------------------------------------------------------------------
+*/
+
+const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/";
+
+const getPoster = (path, size = "w500") => {
+    return path
+        ? `${TMDB_IMAGE_BASE}${size}${path}`
+        : "";
+};
+
+/*
+|--------------------------------------------------------------------------
+| MOVIES DICTIONARY
+|--------------------------------------------------------------------------
+|
+| Each movie is stored using its own ID.
+|
+| Fields:
+| id
+| title
+| release_date
+| rating
+| genre
+| overview
+| poster_path
+| backdrop_path
+|
+*/
+
+const movies = {
+
+    1: {
+        id: 1,
+        title: "Inception",
+        release_date: "2010-07-16",
+        rating: 8.4,
+        genre: ["Action", "Science Fiction", "Adventure"],
+        overview: "A skilled thief who steals secrets through dream-sharing technology is given an impossible task: plant an idea into someone's mind.",
+        poster_path: "/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+        backdrop_path: "/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg"
+    },
+
+    2: {
+        id: 2,
+        title: "Interstellar",
+        release_date: "2014-11-07",
+        rating: 8.5,
+        genre: ["Adventure", "Drama", "Science Fiction"],
+        overview: "A group of explorers travel beyond this galaxy to discover whether mankind has a future among the stars.",
+        poster_path: "/gEU2QniE6E77NI6lCU6Mxls.jpg",
+        backdrop_path: "/xJHokMbljvjADYdit5fK5VQsXEG.jpg"
+    },
+
+    3: {
+        id: 3,
+        title: "The Dark Knight",
+        release_date: "2008-07-18",
+        rating: 9.0,
+        genre: ["Action", "Drama", "Thriller"],
+        overview: "Batman faces his greatest challenge when a criminal mastermind brings chaos to Gotham City.",
+        poster_path: "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+        backdrop_path: "/hkBaDkMWbLaf8B1lsWsKX7Ew3Xq.jpg"
+    },
+
+    4: {
+        id: 4,
+        title: "Oppenheimer",
+        release_date: "2023-07-21",
+        rating: 8.1,
+        genre: ["Drama", "Thriller"],
+        overview: "The story of J. Robert Oppenheimer and his role in the development of the atomic bomb.",
+        poster_path: "/ptpr0kGAckfQkJeJIt8st5dglvd.jpg",
+        backdrop_path: "/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg"
+    },
+
+    5: {
+        id: 5,
+        title: "Dune: Part Two",
+        release_date: "2024-03-01",
+        rating: 8.2,
+        genre: ["Science Fiction", "Adventure", "Action"],
+        overview: "Paul Atreides joins the Fremen on a journey of revenge and destiny across the desert planet Arrakis.",
+        poster_path: "/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+        backdrop_path: "/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg"
+    },
+
+    6: {
+        id: 6,
+        title: "Spider-Man: Across the Spider-Verse",
+        release_date: "2023-06-02",
+        rating: 8.4,
+        genre: ["Action", "Adventure", "Science Fiction"],
+        overview: "Miles Morales travels across the multiverse and meets a team of Spider-People protecting its existence.",
+        poster_path: "/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+        backdrop_path: "/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg"
+    },
+
+    7: {
+        id: 7,
+        title: "The Shawshank Redemption",
+        release_date: "1994-09-23",
+        rating: 8.7,
+        genre: ["Drama"],
+        overview: "Two imprisoned men build an unlikely friendship over several years while finding hope and redemption.",
+        poster_path: "/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+        backdrop_path: "/zfbjgQE1uSd9wiPTX4VzsLi0rGG.jpg"
+    },
+
+    8: {
+        id: 8,
+        title: "Avatar",
+        release_date: "2009-12-18",
+        rating: 7.6,
+        genre: ["Action", "Adventure", "Science Fiction"],
+        overview: "A former Marine becomes part of an alien world and faces a choice between two civilizations.",
+        poster_path: "/kyeqWdyUXW608qlYkRqosgbbJyK.jpg",
+        backdrop_path: "/vL5LR6WdxWPjLPFRLe133jXWsh5.jpg"
+    },
+
+    9: {
+        id: 9,
+        title: "The Batman",
+        release_date: "2022-03-04",
+        rating: 7.7,
+        genre: ["Action", "Drama", "Thriller"],
+        overview: "Batman investigates corruption in Gotham while pursuing a mysterious criminal.",
+        poster_path: "/74xTEgt7R36Fpooo50r9T25onhq.jpg",
+        backdrop_path: "/b0PlSFdDwbyK0cf5RxwDpaOJQvQ.jpg"
+    },
+
+    10: {
+        id: 10,
+        title: "Joker",
+        release_date: "2019-10-04",
+        rating: 8.1,
+        genre: ["Drama", "Thriller"],
+        overview: "An aspiring comedian struggles with isolation and becomes the centre of an extraordinary transformation.",
+        poster_path: "/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
+        backdrop_path: "/hO7KbdvGOtDdeg0W4Y5nKEHeDDh.jpg"
+    }
+
+};
+
+
+/*
+|--------------------------------------------------------------------------
+| APPLICATION STATE
+|--------------------------------------------------------------------------
+*/
+
+let selectedGenre = "All";
+
+const featuredMovieId = 5;
+
+
+/*
+|--------------------------------------------------------------------------
+| FEATURED MOVIE
+|--------------------------------------------------------------------------
+*/
+
+function loadFeaturedMovie() {
+
+    const movie = movies[featuredMovieId];
+
+    if (!movie) return;
+
+    document.getElementById("featuredTitle").textContent = movie.title;
+
+    document.getElementById("featuredYear").textContent =
+        movie.release_date.substring(0, 4);
+
+    document.getElementById("featuredGenre").textContent =
+        movie.genre[0];
+
+    document.getElementById("featuredRating").textContent =
+        "★ " + movie.rating;
+
+    document.getElementById("featuredDescription").textContent =
+        movie.overview;
+
+    document.querySelector(".hero").style.backgroundImage = `
+        linear-gradient(90deg, #090d16 5%, rgba(9,13,22,.92) 38%, rgba(9,13,22,.2)),
+        linear-gradient(0deg, #090d16, transparent 45%),
+        url("${getPoster(movie.backdrop_path, "original")}")
+    `;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| DISPLAY MOVIES
+|--------------------------------------------------------------------------
+*/
+
+function displayMovies() {
+
+    const grid = document.getElementById("movieGrid");
+
+    const search = document.getElementById("searchInput")
+        .value.trim().toLowerCase();
+
+    const movieList = Object.values(movies).filter(movie => {
+
+        const matchesSearch = movie.title
+            .toLowerCase()
+            .includes(search);
+
+        const matchesGenre =
+            selectedGenre === "All" ||
+            movie.genre.includes(selectedGenre);
+
+        return matchesSearch && matchesGenre;
+
+    });
+
+    document.getElementById("movieCount").textContent =
+        movieList.length + " movies";
+
+    if (movieList.length === 0) {
+
+        grid.innerHTML = `
+            <div class="empty">
+                <h3>No movies found</h3>
+                <p>Try another search or genre.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    grid.innerHTML = movieList.map(movie => {
+
+        const year = movie.release_date.substring(0, 4);
+
+        const poster = getPoster(movie.poster_path);
+
+        return `
+            <article class="movie-card"
+                onclick="openMovie(${movie.id})">
+
+                <div class="poster-wrap">
+
+                    <img
+                        class="poster"
+                        src="${poster}"
+                        alt="${movie.title} poster"
+                        loading="lazy"
+                        onerror="this.onerror=null;this.src='https://placehold.co/500x750/182235/ffffff?text=Poster+Unavailable'"
+                    >
+
+                    <div class="rating">
+                        ★ ${movie.rating}
+                    </div>
+
+                </div>
+
+                <h3>${escapeHTML(movie.title)}</h3>
+
+                <div class="details">
+                    <span>${year}</span>
+                    <span class="genre">${movie.genre[0]}</span>
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| MOVIE DETAILS
+|--------------------------------------------------------------------------
+*/
+
+function openMovie(id) {
+
+    const movie = movies[id];
+
+    if (!movie) return;
+
+    document.getElementById("modalPoster").src =
+        getPoster(movie.poster_path);
+
+    document.getElementById("modalTitle").textContent =
+        movie.title;
+
+    document.getElementById("modalMeta").textContent =
+        movie.release_date + "  |  ★ " + movie.rating +
+        "  |  " + movie.genre.join(", ");
+
+    document.getElementById("modalDescription").textContent =
+        movie.overview;
+
+    document.getElementById("movieModal").classList.add("show");
+
+    document.body.style.overflow = "hidden";
+
+}
+
+
+function closeModal() {
+
+    document.getElementById("movieModal").classList.remove("show");
+
+    document.body.style.overflow = "";
+
+}
+
+
+function closeModalOutside(event) {
+
+    if (event.target.id === "movieModal") {
+        closeModal();
+    }
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| SEARCH AND FILTERS
+|--------------------------------------------------------------------------
+*/
+
+document.getElementById("searchInput")
+    .addEventListener("input", displayMovies);
+
+
+document.getElementById("filters")
+    .addEventListener("click", function(event) {
+
+        const button = event.target.closest("button[data-genre]");
+
+        if (!button) return;
+
+        selectedGenre = button.dataset.genre;
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.classList.toggle("active", btn === button);
+        });
+
+        displayMovies();
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
+| HELPERS
+|--------------------------------------------------------------------------
+*/
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| INITIALIZE APPLICATION
+|--------------------------------------------------------------------------
+*/
+
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+
+loadFeaturedMovie();
+displayMovies();
+
+</script>
+
+</body>
+</html>
