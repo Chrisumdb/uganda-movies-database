@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "uganda-movies-databse",
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}
