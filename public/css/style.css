@@ -1,3 +1,7 @@
+```css
+/* =====================================================
+   GENERAL STYLING
+===================================================== */
 
 * {
     box-sizing: border-box;
@@ -11,11 +15,22 @@ body {
     font-family: Arial, sans-serif;
 }
 
+/* =====================================================
+   MOVIES GALLERY
+===================================================== */
+
 .gallery {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(160px, 1fr)
+    );
     gap: 18px;
 }
+
+/* =====================================================
+   MOVIE CARD
+===================================================== */
 
 .movie-card {
     overflow: hidden;
@@ -44,3 +59,63 @@ body {
     color: #bbb;
     font-size: 13px;
 }
+
+/* =====================================================
+   LOAD MORE
+===================================================== */
+
+.load-more-container {
+    text-align: center;
+    padding: 25px 15px;
+}
+
+#load_more_btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 6px;
+    background: #222;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#load_more_btn:hover {
+    background: #444;
+}
+
+#load_more_btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+#load_more_btn[hidden] {
+    display: none;
+}
+
+#load_status {
+    margin-top: 10px;
+    color: #bbb;
+    font-size: 13px;
+}
+
+/* =====================================================
+   MOBILE RESPONSIVENESS
+===================================================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .gallery {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+        gap: 12px;
+    }
+
+}
+```
