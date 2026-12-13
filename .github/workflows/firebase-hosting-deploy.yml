@@ -1,0 +1,24 @@
+
+name: Deploy UMDB to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v4
+
+      - name: Deploy UMDB website to Firebase
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: "${{ secrets.UMDB_FIREBASE_SERVICE_ACCOUNT }}"
+          projectId: uganda-movies-databse
+          channelId: live
