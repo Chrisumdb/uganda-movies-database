@@ -1,16 +1,41 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Uganda Movies Database</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <div id="gallery" class="gallery"></div>
+    <!-- MOVIES GALLERY -->
+    <main>
+        <div id="gallery" class="gallery"></div>
+
+        <!-- LOAD MORE SECTION -->
+        <div class="load-more-container">
+
+            <button
+                type="button"
+                id="load_more_btn"
+                hidden
+            >
+                Load More
+            </button>
+
+            <p
+                id="load_status"
+                aria-live="polite"
+            ></p>
+
+        </div>
+    </main>
 
     <script src="js/app.js"></script>
+
 </body>
 </html>
+```
