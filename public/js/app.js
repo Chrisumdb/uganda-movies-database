@@ -60,27 +60,23 @@ function createMovieCards(movies) {
             "Other";
 
         return `
-            <article class="movie-card">
+    <article class="movie-card">
 
-                <img
-                    src="${escapeHTML(image)}"
-                    alt="${escapeHTML(movie.title)}"
-                    loading="lazy"
-                    onerror="this.style.display='none'"
-                >
+        <img
+            src="${escapeHTML(image)}"
+            alt="${escapeHTML(movie.title)}"
+            loading="lazy"
+            onerror="this.style.display='none'"
+        >
 
-                <div class="movie-info">
+        <div class="movie-info">
+            <h3>${escapeHTML(movie.title)}</h3>
+            <p>${escapeHTML(movie.vj_name || "")}</p>
+            <p>${mediaType}</p>
+        </div>
 
-                    <h3>${escapeHTML(movie.title)}</h3>
-
-                    <p>${escapeHTML(movie.vj_name || "")}</p>
-
-                    <p>${mediaType}</p>
-
-                </div>
-
-            </article>
-        `;
+    </article>
+`;
 
     }).join("");
 }
