@@ -60,6 +60,14 @@ body {
     font-size: 13px;
 }
 
+.movie-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
 /* =====================================================
    LOAD MORE
 ===================================================== */
