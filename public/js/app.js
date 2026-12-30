@@ -47,6 +47,7 @@ function sortMovies(movies) {
 // =====================================================
 
 
+
 function createMovieCards(movies) {
 
     return movies.map(movie => {
@@ -59,6 +60,35 @@ function createMovieCards(movies) {
             String(movie.media_type_id) === "19" ? "Movie" :
             String(movie.media_type_id) === "20" ? "TV Series" :
             "Other";
+
+        // =============================================
+        // PARSE JSON ARRAYS
+        // =============================================
+
+        function parseArray(value) {
+
+            if (Array.isArray(value)) return value;
+
+            if (!value || typeof value !== "string") {
+                return [];
+            }
+
+            try {
+
+                const parsed = JSON.parse(value);
+
+                return Array.isArray(parsed) ? parsed : [];
+
+            } catch (error) {
+
+                console.error("Invalid JSON array:", error);
+
+                return [];
+            }
+        }
+
+        const seasons = parseArray(movie.seasons);
+        const episodes = parseArray(movie.episodes);
 
         // =============================================
         // VALIDATE POSITIVE NUMBERS
@@ -85,58 +115,52 @@ function createMovieCards(movies) {
         // HIGHEST SEASON NUMBER
         // =============================================
 
-        const seasonNumbers = Array.isArray(movie.seasons)
-            ? movie.seasons
-                .map(s => validPositiveNumber(s.season_number))
-                .filter(n => n !== null)
-            : [];
+        const seasonNumbers = seasons
+            .map(s => validPositiveNumber(s.season_number))
+            .filter(n => n !== null);
 
-        const highestSeasonNumber = seasonNumbers.length > 0
+        const highestSeasonNumber = seasonNumbers.length
             ? Math.max(...seasonNumbers)
             : null;
 
         // =============================================
-        // HIGHEST EPISODE NUMBER
-        // AND ITS HIGHEST PORTION
+        // HIGHEST EPISODE AND ITS PORTION
         // =============================================
 
         let highestEpisode = null;
 
-        if (Array.isArray(movie.episodes)) {
+        const validEpisodes = episodes.filter(
+            e => validPositiveNumber(e.episode_number) !== null
+        );
 
-            const validEpisodes = movie.episodes.filter(
-                e => validPositiveNumber(e.episode_number) !== null
+        if (validEpisodes.length > 0) {
+
+            const highestEpisodeNumber = Math.max(
+                ...validEpisodes.map(e =>
+                    validPositiveNumber(e.episode_number)
+                )
             );
 
-            if (validEpisodes.length > 0) {
+            const lastEpisode = validEpisodes.find(
+                e => Number(e.episode_number) === highestEpisodeNumber
+            );
 
-                const highestEpisodeNumber = Math.max(
-                    ...validEpisodes.map(e =>
-                        validPositiveNumber(e.episode_number)
-                    )
-                );
+            const portions = parseArray(lastEpisode.portions);
 
-                const lastEpisode = validEpisodes.find(
-                    e => Number(e.episode_number) === highestEpisodeNumber
-                );
+            const portionNumbers = portions
+                .map(p => validPositiveNumber(p.portion_number))
+                .filter(n => n !== null);
 
-                const portionNumbers = Array.isArray(lastEpisode.portions)
-                    ? lastEpisode.portions
-                        .map(p => validPositiveNumber(p.portion_number))
-                        .filter(n => n !== null)
-                    : [];
+            if (portionNumbers.length > 0) {
 
-                if (portionNumbers.length > 0) {
+                const highestPortionNumber = Math.max(...portionNumbers);
 
-                    const highestPortionNumber = Math.max(...portionNumbers);
+                highestEpisode =
+                    `${highestEpisodeNumber}.${highestPortionNumber}`;
 
-                    highestEpisode =
-                        `${highestEpisodeNumber}.${highestPortionNumber}`;
+            } else {
 
-                } else {
-
-                    highestEpisode = highestEpisodeNumber;
-                }
+                highestEpisode = highestEpisodeNumber;
             }
         }
 
@@ -144,31 +168,27 @@ function createMovieCards(movies) {
         // TOTAL VJ EPISODES
         // =============================================
 
-        let vjEpisodes = null;
+        let vjEpisodes = 0;
 
-        if (Array.isArray(movie.episodes)) {
+        episodes.forEach(episode => {
 
-            let total = 0;
+            const portions = parseArray(episode.portions);
 
-            movie.episodes.forEach(episode => {
+            const validPortions = portions.filter(
+                p => validPositiveNumber(p.portion_number) !== null
+            );
 
-                const portions = Array.isArray(episode.portions)
-                    ? episode.portions.filter(
-                        p => validPositiveNumber(p.portion_number) !== null
-                    )
-                    : [];
+            if (validPortions.length > 0) {
 
-                if (portions.length > 0) {
-                    total += portions.length;
-                } else if (
-                    validPositiveNumber(episode.episode_number) !== null
-                ) {
-                    total++;
-                }
-            });
+                vjEpisodes += validPortions.length;
 
-            vjEpisodes = total > 0 ? total : null;
-        }
+            } else if (
+                validPositiveNumber(episode.episode_number) !== null
+            ) {
+
+                vjEpisodes++;
+            }
+        });
 
         // =============================================
         // BUILD METADATA
@@ -184,7 +204,7 @@ function createMovieCards(movies) {
             metadata.push(`Ep${highestEpisode}`);
         }
 
-        if (vjEpisodes !== null) {
+        if (vjEpisodes > 0) {
             metadata.push(`Episodes:${vjEpisodes}`);
         }
 
@@ -223,6 +243,7 @@ function createMovieCards(movies) {
 
     }).join("");
 }
+
 
 
 // =====================================================
